@@ -12,8 +12,8 @@ export class HomePage {
 
     public readonly textList: string[] = [
         "Free and Open Source",
-        "QGIS.org Blog",
-        "Official news and announcements from the QGIS project.",
+        "QGIS Open Day",
+        "On the last Friday of every month, the QGIS community meets online",
     ];
 
     constructor(public readonly page: Page) {

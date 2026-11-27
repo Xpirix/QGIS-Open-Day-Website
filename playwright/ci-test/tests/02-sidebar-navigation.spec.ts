@@ -22,41 +22,20 @@ test.describe("Sidebar navigation", () => {
         await expect(sidebar.homeLink).toBeVisible();
     });
 
-    test("Authors submenu expands and navigates to author page", async ({
+    test("Year toggle opens its months and a month page lists sessions", async ({
         page,
         sidebar,
     }) => {
+        await expect(sidebar.firstMonthLink).toBeHidden();
+        await sidebar.firstYearToggle.click();
+        await expect(sidebar.firstYearToggle).toHaveAttribute("aria-expanded", "true");
+        await expect(sidebar.firstMonthLink).toBeVisible();
 
-        // Expand the authors submenu
-        await sidebar.authorsToggle.click();
-        await expect(sidebar.firstAuthorLink).toBeVisible();
-
-        // Navigate to the first author's page
-        const authorName = await sidebar.firstAuthorLink.textContent();
-        await sidebar.firstAuthorLink.click();
-        await expect(page).toHaveURL(/\/author\//);
-
-        // Author page shows the author's name as a heading and sidebar remains
+        await sidebar.firstMonthLink.click();
+        await expect(page).toHaveURL(/\/events\/\d{4}\/\d{2}\//);
         await expect(sidebar.sidebar).toBeVisible();
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    });
-
-    test("Categories submenu expands and navigates to category page", async ({
-        page,
-        sidebar,
-    }) => {
-
-        // Expand the categories submenu
-        await sidebar.categoriesToggle.click();
-        await expect(sidebar.firstCategoryLink).toBeVisible();
-
-        // Navigate to the first category page
-        await sidebar.firstCategoryLink.click();
-        await expect(page).toHaveURL(/\/category\//);
-
-        // Category page shows a heading and sidebar remains
-        await expect(sidebar.sidebar).toBeVisible();
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.locator(".topic-card").first()).toBeVisible();
     });
 });
 

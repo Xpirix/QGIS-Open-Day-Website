@@ -59,17 +59,14 @@
 
       # Homepage
       check_status "/" "200" "Homepage returns HTTP 200"
-      check_content "/" "QGIS.org Blog" "Homepage has site title"
-      check_content "/" "Official news and announcements from the QGIS project." "Homepage has subtitle"
+      check_content "/" "QGIS Open Day" "Homepage has site title"
       check_content "/" "QGIS sustaining members" "Homepage has sustaining members section"
 
-      # Author pages
-      check_status "/author/underdark/" "200" "Author page (Anita Graser) returns HTTP 200"
-      check_content "/author/underdark/" "Anita Graser" "Author page has author name"
-
-      # Category pages
-      check_status "/category/qgis-release-announcements/" "200" "Category page returns HTTP 200"
-      check_content "/category/qgis-release-announcements/" "QGIS Release Announcements" "Category page has expected heading"
+      # Open Day pages
+      check_status "/events/" "200" "All open days page returns HTTP 200"
+      check_status "/events/2021/07/" "200" "Month page returns HTTP 200"
+      check_content "/events/2021/07/" "Touring the QGIS model builder" "Month page lists its sessions"
+      check_content "/events/2021/07/touring-the-qgis-model-builder-and-surrounding-ecosystem/" "youtube.com/embed/w6Z2bDfDIxw" "Topic page embeds the recording"
 
       # 404 handling
       check_status "/this-page-does-not-exist/" "404" "Non-existent path returns HTTP 404"
@@ -86,6 +83,18 @@
       echo ""
       echo "✅ All smoke tests passed"
       echo "Smoke tests passed" > $out
+    '';
+
+  # Unit tests for the Open Day wiki scraper
+  test-scraper = pkgs.runCommand "test-scraper"
+    {
+      nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.requests ])) ];
+    }
+    ''
+      cp -r ${../scripts} scripts
+      chmod -R u+w scripts
+      python3 -m unittest discover -s scripts/tests -v
+      touch $out
     '';
 
   # Test dev shell has required tools
