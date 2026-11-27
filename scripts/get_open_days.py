@@ -631,7 +631,7 @@ def write_site(results: list[tuple[EventRef, Event | None]], out_dir: Path) -> N
                 written.add(key)
             else:
                 print(f"No page found for {ref.page}", file=sys.stderr)
-        for year_dir in staging.iterdir():
+        for year_dir in list(staging.iterdir()):
             if year_dir.is_dir() and not any(child.is_dir() for child in year_dir.iterdir()):
                 shutil.rmtree(year_dir)
 
