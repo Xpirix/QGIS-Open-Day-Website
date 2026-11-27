@@ -37,7 +37,7 @@ ignoreLogs = ['warning-goldmark-raw-html']
   displayPostsCount = true
   # commit hash file
   commitFile = "config/commit.toml"
-  githubRepo = "https://github.com/qgis/QGIS-Blog-Website"
+  githubRepo = "https://github.com/qgis/QGIS-Open-Day-Website"
   # Membership page lives on qgis.org, not on the blog
   membershipUrl = "https://qgis.org/funding/membership"
   # Brand colours:
