@@ -1,0 +1,61 @@
+
+.post-container
+  background-color: #ecf1f4b0
+  border-radius: 10px
+  // color: #4d6370 !important
+
+.pagination
+  position: sticky
+  bottom: 0
+  background: rgba(255, 255, 255, 0.9)
+  padding: 20px 0
+  z-index: 1
+  transition: background 0.3s ease
+  &:hover
+    background: rgba(255, 255, 255, 1)
+
+.cont
+  max-width: 100%
+  .content
+    max-width: 100%
+
+
+%truncate
+  display: block
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis
+
+.truncate
+  @extend %truncate
+  width: 100%
+
+.truncate-tag
+  @extend %truncate
+  max-width: 200px
+
+.content figure table
+  text-align: left !important
+
+
+
+// Search results. The card cannot be an <a>: <a> is a formatting element, so
+// block children make the parser clone it into one empty bordered box per
+// child, and the tag links inside would be nested anchors, which the parser
+// pushes out of the card entirely. So the card is a div, the title carries the
+// link, and the link is stretched over the card to keep the whole card
+// clickable. The tags sit above it so they stay clickable in their own right.
+.search-cantainer .search-item
+  position: relative
+  .list-item-title a
+    color: inherit
+    &::after
+      content: ""
+      position: absolute
+      top: 0
+      right: 0
+      bottom: 0
+      left: 0
+  .tags
+    position: relative
+    z-index: 1
