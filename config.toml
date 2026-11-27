@@ -1,7 +1,10 @@
 baseURL = 'https://blog.qgis.org/'
 locale = 'en-us'
-title = 'QGIS.org Blog'
+title = 'QGIS Open Day'
 theme = 'qgis-website-theme'
+
+# The site has no taxonomies, so Hugo builds no category or tag pages.
+disableKinds = ['taxonomy', 'term']
 
 # See https://mertbakir.gitlab.io/hugo/syntax-highlighting-in-hugo/
 pygmentsUseClasses = true
@@ -22,24 +25,11 @@ ignoreLogs = ['warning-goldmark-raw-html']
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
-      unsafe = true
+      unsafe = false
 
 [pagination]
   pagerSize = 10
 
-# URL structure
-[permalinks]
-	categories = "/category/:slug/"
-	tags = "/tags/:slug/"
-	authors = "/author/:slug/"
-	posts = "/:year/:month/:day/:slug/"
-
-# Taxonomies
-[taxonomies]
-	category = "categories"
-	tag = "tags"
-	author = "authors"
-  
 [params]
   enableTagCloud = true
   # Display count of posts under each

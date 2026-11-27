@@ -6,7 +6,7 @@
 }:
 
 stdenv.mkDerivation {
-  name = "QGIS-Blog-Website";
+  name = "QGIS-Open-Day-Website";
 
   src = lib.cleanSourceWith {
     src = ../.;
@@ -38,7 +38,7 @@ stdenv.mkDerivation {
   '';
 
   meta = with lib; {
-    description = "A built QGIS Blog Website";
+    description = "A built QGIS Open Day Website";
     license = licenses.mit;
   };
 }

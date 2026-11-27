@@ -1,5 +1,5 @@
 help:
-	@echo "QGIS Blog Website"
+	@echo "QGIS Open Day Website"
 	@echo
 	@echo "Brought to you by Kartoza (Pty) Ltd."
 	@echo
@@ -15,7 +15,7 @@ help:
 #    P R O D U C T I O N     C O M M A N D S
 # ----------------------------------------------------------------------------
 
-build: ## Build the site for planet.qgis.org
+build: ## Build the site for production
 	@echo
 	@echo "------------------------------------------------------------------"
 	@echo "Building site in production"
@@ -24,14 +24,14 @@ build: ## Build the site for planet.qgis.org
 	hugo --config config.toml,config/config.prod.toml
 
 
-deploy: ## Deploy the site for planet.qgis.org
+deploy: ## Deploy the site in production
 	@echo
 	@echo "------------------------------------------------------------------"
 	@echo "Deploy site in production"
 	@echo "------------------------------------------------------------------"
 	git pull && git submodule update --init --recursive && rm -rf archive; mkdir archive; mv public_prod archive; make build
 
-revert-deploy: ## Revert the site for planet.qgis.org
+revert-deploy: ## Revert the production site to the previous build
 	@echo
 	@echo "------------------------------------------------------------------"
 	@echo "Revert to the previous state in production"
