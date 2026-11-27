@@ -47,3 +47,6 @@ result
 
 # Nix
 result
+
+# Prompt history used as context for later sessions
+PROMPT.log
