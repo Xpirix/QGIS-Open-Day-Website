@@ -1,7 +1,7 @@
-# ✨ Contributing to QGIS-Blog-Website
+# ✨ Contributing to QGIS-Open-Day-Website
 
-Thank you for considering contributing to QGIS Blog Website!
-We welcome contributions of all kinds, including new blog posts, bug fixes, feature requests,
+Thank you for considering contributing to the QGIS Open Day Website!
+We welcome contributions of all kinds, including bug fixes, feature requests,
 documentation improvements, and more. Please follow the guidelines below to
 ensure a smooth contribution process.
 
@@ -20,8 +20,8 @@ This web site is a static site built using [Hugo](https://gohugo.io/).
 ## 🛒 Getting the Code
 
 ```sh
-git clone --recurse-submodules https://github.com/qgis/QGIS-Blog-Website.git
-cd QGIS-Blog-Website
+git clone --recurse-submodules https://github.com/qgis/QGIS-Open-Day-Website.git
+cd QGIS-Open-Day-Website
 # To update the submodule
 git submodule update --init --recursive
 ```
@@ -44,7 +44,7 @@ hugo server
 To build the website:
 
 ```sh
-nix build .#packages.x86_64-linux # Add | cachix push QGIS-Blog-Website to push it to cachix
+nix build .#packages.x86_64-linux # Add | cachix push QGIS-Open-Day-Website to push it to cachix
 ```
 
 
@@ -94,7 +94,7 @@ If you are using VSCode, I recommend the following extensions:
 Clone the repo:
 
 ```sh
-git clone https://github.com/qgis/QGIS-Blog-Website.git
+git clone https://github.com/qgis/QGIS-Open-Day-Website.git
 ```
 
 Run the site:
@@ -128,105 +128,32 @@ website and saves them to `content/funders`.
 
 This script is run nightly as a GitHub Action (see `.github/workflows/update-feeds.yml`).
 
-> **Importing WordPress posts:** To re-import all official blog posts from blog.qgis.org, use:
-> ```bash
-> python scripts/import_wordpress.py
-> ```
-> This fetches all published posts via the WordPress.com REST API and writes them to `content/posts/`, downloading images to `static/img/posts/`.
+The Open Day sessions come from the QGIS wiki. The `scripts/get_open_days.py` script reads the [QOD-Events](https://github.com/qgis/QGIS/wiki/QOD-Events) page and every monthly agenda page it lists. It writes one topic file per session to `content/events/<year>/<month>/`.
+
+**Note:** The script rebuilds `content/events` on every run, so any change you make there by hand is overwritten.
+
+```bash
+./scripts/get_open_days.py
+python3 -m unittest discover -s scripts/tests -v
+```
+
+This script runs every night at 01:00 UTC as a GitHub Action (see `.github/workflows/update-open-days.yml`).
 
 
 ![-----------------------------------------------------](./img/green-gradient.png)
 
-## 📝 Writing a Blog Post
+## 📅 Adding or fixing a session
 
-Blog posts are stored as Markdown files in `content/posts/`. Each post is a single `.md` file with TOML front matter.
+The QGIS wiki is the source of truth for every session on this site. To add a session, or to fix a title, a time or a description, edit the agenda page on the wiki:
 
-### Front matter reference
+1. Open the month's agenda page from [QOD-Events](https://github.com/qgis/QGIS/wiki/QOD-Events), for example [QOD-October-2026](https://github.com/qgis/QGIS/wiki/QOD-October-2026).
+2. Add or edit the session under `Presentations`, using the same bold labels as the other sessions: `**Time:**`, `**Duration:**`, `**Venue:**`, `**Presenters:**` and `**Description:**`.
+3. Put the YouTube link in `**Venue:**`. The site embeds that video on the topic page and shows its splash image in the lists.
+4. Save the wiki page. The site picks up the change the next night.
 
-```toml
----
-title: "Your Post Title"
-date: "2026-04-17T10:00:00+00:00"
-draft: false
-authors: ["your-author-slug"]
-categories: ["QGIS Release Announcements"]
-tags: ["qgis", "release"]
-featured_image: "/img/posts/your-post-slug/featured.png"
----
-```
+A new month needs a row in the QOD-Events tables as well, with the page link and the date.
 
-| Field | Required | Notes |
-|---|---|---|
-| `title` | Yes | The post title |
-| `date` | Yes | ISO 8601 date/time |
-| `draft` | Yes | Set to `false` to publish |
-| `authors` | Yes | Array of author slugs matching `content/authors/<slug>/` |
-| `categories` | No | Array of category names |
-| `tags` | No | Array of tag names |
-| `featured_image` | No | Root-relative path to the featured image |
-
-### Creating an author
-
-If you are a new author, create `content/authors/<your-slug>/_index.md`:
-
-```toml
----
-title: "your-slug"
-display_name: "Your Full Name"
-bio: "Short bio about you."
----
-```
-
-### Adding images
-
-Store images for new blog posts under `static/img/posts/<your-post-slug>/`. **Do not use `static/wp-content/`** — that folder is reserved for posts imported from WordPress.
-
-```
-static/
-  img/
-    posts/
-      your-post-slug/
-        featured.png      ← referenced as /img/posts/your-post-slug/featured.png
-        screenshot-1.png
-```
-
-Reference images in your post content using root-relative paths:
-
-```markdown
-![Alt text](/img/posts/your-post-slug/screenshot-1.png)
-```
-
-Or in HTML (supported because `markup.goldmark.renderer.unsafe = true`):
-
-```html
-<img src="/img/posts/your-post-slug/screenshot-1.png" alt="Alt text" style="max-width:100%;">
-```
-
-### Naming and filing conventions
-
-- File name: `content/posts/your-post-slug.md` — use lowercase, hyphen-separated words matching the post title
-- The URL will be `/:year/:month/:day/:slug/` (e.g. `/2026/04/17/your-post-slug/`)
-- Optimise images before committing: `python scripts/resize_image.py`
-
-### Example minimal post
-
-```markdown
----
-title: "QGIS 4.1 is Released"
-date: "2026-06-01T09:00:00+00:00"
-draft: false
-authors: ["timlinux"]
-categories: ["QGIS Release Announcements"]
-featured_image: "/img/posts/qgis-4-1-released/featured.png"
----
-
-We are pleased to announce QGIS 4.1!
-
-<img src="/img/posts/qgis-4-1-released/screenshot.png" alt="QGIS 4.1 screenshot" style="max-width:100%;">
-
-More details below...
-```
-
+The front matter that the scraper writes is described in the [README](README.md#-how-the-topics-are-made).
 
 ![-----------------------------------------------------](./img/green-gradient.png)
 
@@ -237,7 +164,7 @@ Before committing images, either:
 - run the resize script to convert to WebP and cap dimensions:
 
 ```bash
-python scripts/resize_image.py static/img/posts/your-post-slug/
+python scripts/resize_image.py static/img/
 ```
 
 
@@ -325,9 +252,7 @@ The shortcodes with screenshots are described [here](https://github.com/qgis/QGI
 
 ### Sidebar
 
-Sidebar is implemented in `themes/qgis-website-theme/layouts/partials/sidebar.html`.
-
-Items are retrieved from config.toml under `[menu]` section. `weight` parameter defines the order of the item.
+This site has its own sidebar in `layouts/partials/sidebar.html`. It lists every year under `content/events`, newest first, and each year opens to show its months. You do not need to edit it: a new month appears as soon as the scraper writes its folder.
 
 To enable sidebar on the content page, use the following template:
 
