@@ -1,75 +1,50 @@
 {{ with .Page }}
-{{ $pageUrl:= replaceRE "/$" "" .RelPermalink }}
-
-<div id="hamburger-btn" onclick="toggleMenu()"><span id="ham-title"></span></div>
+{{ $current := . }}
+<button type="button" id="hamburger-btn" aria-controls="sidebar" aria-expanded="false"><span id="ham-title">Browse open days</span></button>
 <div class="column is-3">
-    <nav id="sidebar" class="sidebar">
+    <nav id="sidebar" class="sidebar" aria-label="Open days by month">
         <ul class="content-wrapper">
 
-            <li {{ if eq $pageUrl .Site.BaseURL }} class="is-active"{{ end }}>
-                <a href="{{ .Site.BaseURL }}" class="icon-text">
+            <li{{ if .IsHome }} class="is-active"{{ end }}>
+                <a href="{{ site.Home.RelPermalink }}" class="icon-text"{{ if .IsHome }} aria-current="page"{{ end }}>
                     <span class="icon">
-                        <i class="fas fa-home"></i>
+                        <i class="fas fa-home" aria-hidden="true"></i>
                     </span>
                     <span>Home</span>
                 </a>
             </li>
 
-            <li {{ if findRE "author" $pageUrl }} class="is-active"{{ end }}>
+            {{ with site.GetPage "/events" }}
+            {{ range .Sections.ByDate.Reverse }}
+            {{ $year := . }}
+            {{ $open := or (eq $current $year) ($current.IsDescendant $year) }}
+            {{ $listID := printf "year-%s" (.Date.Format "2006") }}
+            <li{{ if $open }} class="is-active"{{ end }}>
                 <div class="has-child">
-                    <a onclick="toggleSubMenu('authors')" class="icon-text">
+                    <a href="{{ .RelPermalink }}" class="icon-text"{{ if eq $current $year }} aria-current="page"{{ end }}>
                         <span class="icon">
-                            <i class="fas fa-user-edit"></i>
+                            <i class="fas fa-calendar" aria-hidden="true"></i>
                         </span>
-                        <span>Authors</span>
+                        <span>{{ .Title }}</span>
                     </a>
-                    <span onclick="toggleSubMenu('authors')" class="drop-arrow"><img src="{{ "img/arrow.svg" | absURL }}"/></span>
+                    <button type="button" class="drop-arrow sidebar-toggle" aria-controls="{{ $listID }}" aria-expanded="{{ $open }}" aria-label="Months of {{ .Title }}">
+                        <img src="{{ "img/arrow.svg" | absURL }}" alt="" width="16" height="17"{{ if $open }} class="rotated"{{ end }}>
+                    </button>
                 </div>
-                <ul id="authors" class="collapsed">
-                    {{ range $.Site.Taxonomies.authors.ByCount }}
-                    <li {{ if findRE (replaceRE "/$" "" .Page.RelPermalink) $pageUrl }} class="is-active"{{ end }}>
-                        <a href="{{ .Page.RelPermalink }}" class="icon-text truncate">
-                            <span class="icon">
-                                <i class="fas fa-user"></i>
-                            </span>
-                            <span>
-                                {{ with $.Site.GetPage (printf "/authors/%s" .Page.Title) }}
-                                    {{ .Params.display_name | default .Title }}
-                                {{ else }}
-                                    {{ .Page.Title }}
-                                {{ end }}
-                                ({{ .Count }})
-                            </span>
+                <ul id="{{ $listID }}"{{ if not $open }} hidden{{ end }}>
+                    {{ range .Sections.ByDate.Reverse }}
+                    {{ $month := . }}
+                    {{ $here := or (eq $current $month) ($current.IsDescendant $month) }}
+                    <li{{ if $here }} class="is-active"{{ end }}>
+                        <a href="{{ .RelPermalink }}" class="truncate" title="{{ .Title }} ({{ len .RegularPages }})"{{ if eq $current $month }} aria-current="page"{{ end }}>
+                            {{ .Date.Format "January" }} ({{ len .RegularPages }})
                         </a>
                     </li>
                     {{ end }}
                 </ul>
-
             </li>
-            <li {{ if findRE "category" $pageUrl }} class="is-active"{{ end }}>
-                <div class="has-child">
-                    <a onclick="toggleSubMenu('categories')" class="icon-text">
-                        <span class="icon">
-                            <i class="fas fa-folder"></i>
-                        </span>
-                        <span>Categories</span>
-                    </a>
-                    <span onclick="toggleSubMenu('categories')" class="drop-arrow"><img src="{{ "img/arrow.svg" | absURL }}"/></span>
-                </div>
-                <ul id="categories" class="collapsed">
-                    {{ range $.Site.Taxonomies.categories.ByCount }}
-                    <li {{ if findRE (replaceRE "/$" "" .Page.RelPermalink) $pageUrl }} class="is-active"{{ end }}>
-                        <a href="{{ .Page.RelPermalink }}" class="icon-text truncate">
-                            <span class="icon">
-                                <i class="fas fa-folder-open"></i>
-                            </span>
-                            <span>{{ .Page.Title }} ({{ .Count }})</span>
-                        </a>
-                    </li>
-                    {{ end }}
-                </ul>
-
-            </li>
+            {{ end }}
+            {{ end }}
 
         </ul>
     </nav>
@@ -77,34 +52,35 @@
 {{ end }}
 
 <script>
-function rotateArrow(e) {
-        e.previousElementSibling.querySelector('img').classList.toggle('rotated');
-}
+(function () {
+    var sidebar = document.getElementById('sidebar');
+    var hamburger = document.getElementById('hamburger-btn');
 
-function toggleSubMenu(listId) {
-        let e = document.getElementById(listId);
-        e.classList.toggle('unfolded');
-        rotateArrow(e);
-}
+    hamburger.addEventListener('click', function () {
+        var open = sidebar.classList.toggle('visible');
+        hamburger.classList.toggle('open', open);
+        hamburger.setAttribute('aria-expanded', String(open));
+    });
 
-function toggleMenu() {
-        document.getElementById('sidebar').classList.toggle('visible');
-        document.getElementById('hamburger-btn').classList.toggle('open');
-}
+    sidebar.querySelectorAll('.sidebar-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var list = document.getElementById(button.getAttribute('aria-controls'));
+            var open = button.getAttribute('aria-expanded') !== 'true';
+            button.setAttribute('aria-expanded', String(open));
+            list.hidden = !open;
+            button.querySelector('img').classList.toggle('rotated', open);
+        });
+    });
 
-// compose title for menu button: contatenate parent section titles
-let activeListItem = document.getElementsByClassName('is-active')[0];
-let ham = document.getElementById('ham-title');
-let hamTitle = activeListItem.querySelector('a').textContent;
-if (activeListItem.parentElement.previousElementSibling != null) {
-        hamTitle = activeListItem.parentElement.previousElementSibling.querySelector('a').textContent + ' / ' + hamTitle;
-}
-ham.textContent = hamTitle;
-
-// expand active section
-document.querySelectorAll('li.is-active,li:has(.is-active)').forEach(li => {
-        if (e = li.querySelector('ul')) {
-                e.classList.toggle('unfolded');
+    var active = sidebar.querySelectorAll('li.is-active');
+    if (active.length) {
+        var item = active[active.length - 1];
+        var title = item.querySelector('a').textContent.trim();
+        var parent = item.parentElement.previousElementSibling;
+        if (parent && parent.querySelector('a')) {
+            title = parent.querySelector('a').textContent.trim() + ' / ' + title;
         }
-});
+        document.getElementById('ham-title').textContent = title;
+    }
+})();
 </script>

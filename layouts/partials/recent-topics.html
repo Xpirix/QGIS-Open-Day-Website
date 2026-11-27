@@ -1,0 +1,19 @@
+{{ $topics := (where site.RegularPages "Section" "events").ByDate.Reverse }}
+{{ $paginator := .Paginate $topics }}
+<section class="section">
+    <div class="container content">
+        <div class="columns is-multiline is-centered">
+            {{ partial "sidebar.html" . }}
+            <div class="content column is-9">
+                {{ range $paginator.Pages }}
+                    {{ partial "topic-card.html" . }}
+                {{ else }}
+                    <div class="rich-list">
+                        <p class="listcont">We have no sessions to show yet. We copy them from the QGIS wiki every night.</p>
+                    </div>
+                {{ end }}
+                {{ partial "pagination.html" . }}
+            </div>
+        </div>
+    </div>
+</section>

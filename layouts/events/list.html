@@ -1,0 +1,49 @@
+{{ partial "header.html" . }}
+{{ partial "menu.html" . }}
+{{ partial "contextmenu.html" . }}
+{{ partial "banner.html" . }}
+
+{{ $root := site.GetPage "/events" }}
+{{ $isRoot := eq . $root }}
+{{ $isMonth := .Params.event }}
+{{ $pages := .RegularPagesRecursive.ByDate.Reverse }}
+{{ if $isMonth }}
+    {{ $pages = sort .RegularPages "Params.session" }}
+{{ end }}
+{{ $paginator := .Paginate $pages }}
+
+<section class="section">
+    <div class="container content">
+        <div class="columns is-multiline is-centered">
+            {{ partial "sidebar.html" . }}
+            <div class="content column is-9">
+                <h1 class="title">
+                    {{ if or $isRoot $isMonth }}{{ .Title }}{{ else }}Open days in {{ .Title }}{{ end }}
+                </h1>
+                {{ if $isMonth }}
+                <p class="is-size-5">
+                    The QGIS Open Day {{ if lt (.Date.Format "2006-01-02") (now.Format "2006-01-02") }}took place{{ else }}takes place{{ end }} on <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday 2 January 2006" }}</time>.
+                </p>
+                {{ with .Params.wiki_url }}
+                <p><a href="{{ . }}" class="external-link" target="_blank" rel="noopener">Read the full agenda on the QGIS wiki</a></p>
+                {{ end }}
+                {{ end }}
+
+                {{ range $paginator.Pages }}
+                    {{ partial "topic-card.html" . }}
+                {{ else }}
+                    <div class="rich-list">
+                        {{ if $isMonth }}
+                        <p class="listcont">We have no sessions listed for this month yet. The agenda on the QGIS wiki may still be filling up.</p>
+                        {{ else }}
+                        <p class="listcont">We have no sessions to show yet. We copy them from the QGIS wiki every night.</p>
+                        {{ end }}
+                    </div>
+                {{ end }}
+                {{ partial "pagination.html" . }}
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ partial "footer.html" . }}

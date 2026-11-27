@@ -1,0 +1,89 @@
+{{ partial "header.html" . }}
+{{ partial "menu.html" . }}
+{{ partial "contextmenu.html" . }}
+{{ partial "banner.html" . }}
+
+<section class="section">
+    <div class="container content">
+        <div class="columns is-multiline is-centered">
+            {{ partial "sidebar.html" . }}
+            <div class="content column is-9">
+                <article class="topic">
+                    {{ with .Parent }}
+                    <p class="is-size-7 mb-2"><a href="{{ .RelPermalink }}">QGIS Open Day, {{ .Title }}</a></p>
+                    {{ end }}
+                    <h1 class="title">{{ .Title }}</h1>
+
+                    <dl class="topic-details">
+                        <dt>Date</dt>
+                        <dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday 2 January 2006" }}</time></dd>
+                        {{ with .Params.time }}
+                        <dt>Time</dt>
+                        <dd>
+                            {{ with $.Params.time_url }}
+                            <a href="{{ . }}" class="external-link" target="_blank" rel="noopener">{{ $.Params.time }}</a>
+                            <span class="is-size-7">(the link shows your local time)</span>
+                            {{ else }}
+                            {{ . }}
+                            {{ end }}
+                        </dd>
+                        {{ end }}
+                        {{ with .Params.duration }}
+                        <dt>Duration</dt>
+                        <dd>{{ . }}</dd>
+                        {{ end }}
+                        {{ with .Params.presenters }}
+                        <dt>{{ if gt (len .) 1 }}Presenters{{ else }}Presenter{{ end }}</dt>
+                        <dd>{{ delimit . ", " }}</dd>
+                        {{ end }}
+                        {{ with .Params.hosts }}
+                        <dt>Hosted by</dt>
+                        <dd>{{ delimit . ", " }}</dd>
+                        {{ end }}
+                        {{ with .Params.country }}
+                        <dt>Country</dt>
+                        <dd>{{ . }}</dd>
+                        {{ end }}
+                        {{ with .Params.language }}
+                        <dt>Language</dt>
+                        <dd>{{ . }}</dd>
+                        {{ end }}
+                    </dl>
+
+                    {{ with .Params.youtube_id }}
+                    <div class="tile video mb-3">
+                        <div class="youtube" data-video-id="{{ . }}" style="background-image: url('https://img.youtube.com/vi/{{ . }}/maxresdefault.jpg');">
+                            <iframe width="100%" height="100%" src="https://www.youtube.com/embed/{{ . }}?autoplay=1" title="Recording of {{ $.Title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                        </div>
+                    </div>
+                    {{ end }}
+
+                    {{ with .Content }}
+                    <div class="content topic-body">{{ . }}</div>
+                    {{ end }}
+
+                    <div class="buttons mt-5">
+                        {{ with .Params.youtube_url }}
+                        <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">Watch on YouTube</a>
+                        {{ end }}
+                        {{ with .Params.jitsi_url }}
+                        <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">Join the Jitsi room</a>
+                        {{ end }}
+                        {{ range .Params.links }}
+                        <a class="button is-success is-outlined" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>
+                        {{ end }}
+                        {{ with .Params.wiki_url }}
+                        <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">See the agenda on the QGIS wiki</a>
+                        {{ end }}
+                    </div>
+
+                    {{ with .Parent }}
+                    <p><a href="{{ .RelPermalink }}">See every session from {{ .Title }}</a></p>
+                    {{ end }}
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ partial "footer.html" . }}

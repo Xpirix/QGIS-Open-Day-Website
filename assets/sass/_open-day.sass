@@ -1,0 +1,73 @@
+// QGIS Open Day topics: the cards, the video tile, the topic details and the sidebar toggles.
+
+$od-light: #ecf1f4
+$od-focus: #3A9800
+
+.topic-card
+  .rich-right
+    display: block
+    align-self: center
+  .topic-meta
+    margin-bottom: 0.75rem
+
+.topic-thumb
+  display: block
+  width: 100%
+  height: auto
+  aspect-ratio: 16 / 9
+  object-fit: cover
+  border-radius: 10px
+
+.topic-thumb-empty
+  display: flex
+  align-items: center
+  justify-content: center
+  background-color: $od-light
+  img
+    width: 84px
+    height: auto
+
+.tile.video .youtube
+  position: relative
+  width: 100%
+  aspect-ratio: 16 / 9
+  background-size: cover
+  background-position: center
+  border-radius: 10px
+  overflow: hidden
+  iframe
+    position: absolute
+    inset: 0
+    width: 100%
+    height: 100%
+    border: 0
+
+.topic-details
+  display: grid
+  grid-template-columns: max-content 1fr
+  gap: 0.25rem 1.5rem
+  margin: 1rem 0 1.5rem
+  dt
+    font-weight: 500
+  dd
+    margin: 0
+
+#hamburger-btn
+  border: 0
+  font-family: inherit
+  color: inherit
+
+.sidebar li .has-child .sidebar-toggle
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  min-width: 44px
+  max-width: none
+  min-height: 44px
+  background: none
+  border: 0
+  &:hover
+    background: #ecf1f492
+  &:focus-visible
+    outline: 2px solid $od-focus
+    outline-offset: 2px

@@ -1,0 +1,27 @@
+{{ $video := .Params.youtube_id }}
+<article class="container rich has-right topic-card">
+    <div class="cont coloring-1">
+        <h2 class="title is-4"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <p class="subtitle is-7 topic-meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+            {{- with .Params.time }} · {{ . }}{{ end }}
+            {{- with .Params.presenters }} · {{ delimit . ", " }}{{ end }}
+            {{- with .Params.language }} · {{ . }}{{ end }}
+        </p>
+        {{ with .Plain }}
+        <p>{{ . | truncate 240 "…" }}</p>
+        {{ end }}
+        <a class="button is-success is-outlined" href="{{ .RelPermalink }}">
+            {{ if $video }}Watch the session{{ else }}Read about the session{{ end }}<span class="is-sr-only">: {{ .Title }}</span>
+        </a>
+    </div>
+    <a class="rich-right topic-thumb-link" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+        {{ if $video }}
+        <img class="topic-thumb" src="https://img.youtube.com/vi/{{ $video }}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy">
+        {{ else }}
+        <span class="topic-thumb topic-thumb-empty">
+            <img src="{{ "img/logosign.svg" | absURL }}" width="84" height="82" alt="">
+        </span>
+        {{ end }}
+    </a>
+</article>
