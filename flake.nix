@@ -104,6 +104,9 @@
               python3Packages.pillow # Python package: Pillow
               python3Packages.python-dateutil # Python package: dateutil
               gnumake # GNU Make for build automation
+              curl # Used by e2e-tests to wait for the site
+              playwright-test # Playwright with its browsers
+              (writeShellScriptBin "e2e-tests" (builtins.readFile ./scripts/e2e-tests.sh))
             ];
             shellHook = ''
               export DIRENV_LOG_FORMAT=
@@ -122,6 +125,12 @@
               echo "Start Hugo like this:"
               echo ""
               echo "hugo server"
+              echo ""
+              echo "🪛 End-to-end tests:"
+              echo "--------------------------------"
+              echo "Run the Playwright tests like this:"
+              echo ""
+              echo "e2e-tests"
               echo "-----------------------"
             '';
           };

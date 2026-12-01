@@ -184,6 +184,7 @@ The `scripts/` folder holds the scrapers and maintenance scripts. Run each one f
 | Script Name | Description |
 |-------------|-------------|
 | `scripts/get_open_days.py` | Copies the QGIS Open Day sessions from the QGIS wiki into `content/events/`. It runs every night. |
+| `scripts/e2e-tests.sh` | Runs the Playwright tests against the local site. In `nix develop`, it is the `e2e-tests` command. |
 | `scripts/get_members.py` | Fetches the sustaining members and their logos into `content/funders/`. |
 | `scripts/get_commit_hash.sh` | Writes the current commit hash to `config/commit.toml`, for the site version in the footer. |
 | `scripts/resize_image.py` | Resizes images, converts them to WebP and checks they are valid. |

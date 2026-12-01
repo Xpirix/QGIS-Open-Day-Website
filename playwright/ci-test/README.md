@@ -62,6 +62,19 @@ You can then run your test by doing:
 
 ## Running a test
 
+### Nix development shell
+
+From any folder in the repository, run:
+
+```bash
+nix develop
+e2e-tests
+```
+
+The command starts the site on port 1313 if it is not running yet, runs the tests in Chromium, then stops the site it started. You can pass Playwright options, for example `e2e-tests --ui` or `e2e-tests tests/02-sidebar-navigation.spec.ts`.
+
+### Other systems
+
 By default, this will run in `headless` mode just as it is in CI.
 
 ```bash

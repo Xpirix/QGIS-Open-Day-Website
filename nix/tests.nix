@@ -131,6 +131,14 @@
 
       echo "✅ make available: $(make --version | head -1)"
 
+      # Check the end-to-end test command is available
+      if ! command -v e2e-tests &> /dev/null || ! command -v playwright &> /dev/null; then
+        echo "❌ e2e-tests or playwright not found in dev shell"
+        exit 1
+      fi
+
+      echo "✅ e2e-tests available"
+
       echo "Dev shell verification passed" > $out
     '';
 
