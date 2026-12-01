@@ -67,6 +67,7 @@
       check_status "/events/2021/07/" "200" "Month page returns HTTP 200"
       check_content "/events/2021/07/" "Touring the QGIS model builder" "Month page lists its sessions"
       check_content "/events/2021/07/touring-the-qgis-model-builder-and-surrounding-ecosystem/" "youtube.com/embed/w6Z2bDfDIxw" "Topic page embeds the recording"
+      check_content "/events/2021/07/touring-the-qgis-model-builder-and-surrounding-ecosystem/" "organizers-title" "Topic page lists the organizers"
 
       # 404 handling
       check_status "/this-page-does-not-exist/" "404" "Non-existent path returns HTTP 404"

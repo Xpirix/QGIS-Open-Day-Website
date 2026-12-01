@@ -1,0 +1,51 @@
+{{ with .Params.organizers }}
+<section class="organizers mt-6" aria-labelledby="organizers-title">
+    <h2 class="title is-4" id="organizers-title">Organizers</h2>
+    <div class="columns is-multiline" role="list">
+        {{ range . }}
+        {{ $profile := index (site.Data.organizers | default dict) .name | default dict }}
+        {{ $words := split .name " " }}
+        {{ $initials := substr (index $words 0) 0 1 }}
+        {{ if gt (len $words) 1 }}{{ $initials = printf "%s%s" $initials (substr (index (last 1 $words) 0) 0 1) }}{{ end }}
+        {{ $contact := .contact }}
+        {{ $contactURL := .contact_url }}
+        {{ if and (not (isset $profile "telegram")) (findRE `^@[A-Za-z][A-Za-z0-9_]{4,31}$` (.contact | default "")) }}
+            {{ $contactURL = printf "https://t.me/%s" (strings.TrimPrefix "@" .contact) }}
+        {{ end }}
+        <div class="column is-one-third-fullhd is-half-tablet is-full-mobile" role="listitem">
+            <div class="card contributor-card">
+                <div class="card-content has-text-centered">
+                    <div class="avatar-container">
+                        {{ with $profile.github }}
+                        <img src="https://github.com/{{ . }}.png?size=160" alt="" class="avatar" width="80" height="80" loading="lazy">
+                        {{ else }}
+                        <span class="avatar is-inline-flex is-align-items-center is-justify-content-center has-background-primary3 has-text-white is-size-4 has-text-weight-bold" aria-hidden="true">{{ upper $initials }}</span>
+                        {{ end }}
+                    </div>
+                    {{ $name := .name }}
+                    <p class="title is-5 mb-3">
+                        {{ with $profile.github }}
+                        <a href="https://github.com/{{ . }}" class="external-link" target="_blank" rel="noopener">{{ $name }}<span class="is-sr-only"> on GitHub</span></a>
+                        {{ else }}
+                        {{ $name }}
+                        {{ end }}
+                    </p>
+                    {{ if $contactURL }}
+                    <p class="mb-3">
+                        <a href="{{ $contactURL }}" class="organizer-contact" target="_blank" rel="noopener">{{ if hasPrefix $contactURL "https://t.me/" }}<i class="fab fa-telegram mr-1" aria-hidden="true"></i>{{ end }}{{ $contact | default "Contact" }}<span class="is-sr-only">, contact for {{ $name }}</span></a>
+                    </p>
+                    {{ else if $contact }}
+                    <p class="mb-3">{{ $contact }}</p>
+                    {{ end }}
+                    {{ with .role }}
+                    <div class="contribution-badges">
+                        <span class="contributor-badge contributor-badge-qgis_core"><span>{{ . }}</span></span>
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+        </div>
+        {{ end }}
+    </div>
+</section>
+{{ end }}

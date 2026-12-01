@@ -149,7 +149,8 @@ The QGIS wiki is the source of truth for every session on this site. To add a se
 1. Open the month's agenda page from [QOD-Events](https://github.com/qgis/QGIS/wiki/QOD-Events), for example [QOD-October-2026](https://github.com/qgis/QGIS/wiki/QOD-October-2026).
 2. Add or edit the session under `Presentations`, using the same bold labels as the other sessions: `**Time:**`, `**Duration:**`, `**Venue:**`, `**Presenters:**` and `**Description:**`.
 3. Put the YouTube link in `**Venue:**`. The site embeds that video on the topic page and shows its splash image in the lists.
-4. Save the wiki page. The site picks up the change the next night.
+4. To change the organizers, edit the table with the columns `No`, `Name`, `Role` and `Contact`. Every session of that month shows the same organizers. A new name also needs its GitHub login in `data/organizers.json` to show a picture.
+5. Save the wiki page. The site picks up the change the next night.
 
 A new month needs a row in the QOD-Events tables as well, with the page link and the date.
 

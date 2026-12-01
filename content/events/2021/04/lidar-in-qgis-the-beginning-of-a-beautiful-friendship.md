@@ -11,6 +11,15 @@ presenters:
   - "Tibor Lieskovsky"
 hosts:
   - "Open Day team"
+organizers:
+  - name: "Amy"
+    role: "Session planning and speaker coordination"
+    contact: "@Amz"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
+  - name: "Narcélio de Sá"
+    role: "Session planning and speaker coordination"
+    contact: "@narceliodesa"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
 country: "SK"
 language: "English"
 youtube_id: "SsoRDfhZzm0"

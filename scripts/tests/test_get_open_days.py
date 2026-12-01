@@ -215,6 +215,58 @@ class SessionFieldsTest(unittest.TestCase):
         self.assertNotIn("Be kind", session.body)
 
 
+class OrganizersTest(unittest.TestCase):
+    def test_table_without_a_heading(self) -> None:
+        for page in ("QOD-October-2026", "QOD-November-2026"):
+            with self.subTest(page=page):
+                organizers = event(page).organizers
+                self.assertEqual([o.name for o in organizers], ["Selma", "Hefni", "Seabilwe", "Victoria"])
+                self.assertEqual(organizers[0].role, "Session planning and speaker coordination")
+                self.assertEqual(organizers[0].contact, "@selmavh")
+                self.assertTrue(organizers[0].contact_url.startswith("https://t.me/"))
+                self.assertEqual(organizers[3].contact, "@Victoria Neema")
+
+    def test_table_under_an_organisers_heading(self) -> None:
+        self.assertEqual([o.name for o in event("QOD-July-2021").organizers], ["Amy", "Zinzi", "Seabilwe", "Victoria"])
+
+    def test_pages_without_the_table(self) -> None:
+        for page in ("QHF-August-2020", "QHF-September-2020"):
+            with self.subTest(page=page):
+                self.assertEqual(event(page).organizers, [])
+
+    def test_tables_are_merged_and_contacts_are_cleaned(self) -> None:
+        markdown = "\n".join(
+            [
+                "No | Name | Role | Contact",
+                "---|------|------|-------",
+                "1 | Ana | Support | [Write](javascript:alert(1)) ana@example.org",
+                "2 | Bo | Support |",
+                "3 |  | Support | nobody",
+                "",
+                "# Brazilian edition",
+                "",
+                "No | Name | Role | Contact",
+                "---|------|------|-------",
+                "1 | Bo | Support |",
+                "2 | Cy | Promotion | [Mail](mailto:cy@example.org)",
+            ]
+        )
+        organizers = qod.organizers_of(markdown.split("\n"))
+        self.assertEqual([o.name for o in organizers], ["Ana", "Bo", "Cy"])
+        self.assertTrue(all(o.contact_url == "" for o in organizers))
+        self.assertFalse(any("example.org" in o.contact for o in organizers))
+
+    def test_every_topic_carries_the_organizers(self) -> None:
+        parsed = event("QOD-October-2026")
+        for session in parsed.sessions:
+            text = qod.render_topic(parsed, session)
+            self.assertIn(
+                'organizers:\n  - name: "Selma"\n    role: "Session planning and speaker coordination"\n'
+                '    contact: "@selmavh"\n    contact_url: "https://t.me/',
+                text,
+            )
+
+
 class EventDateTest(unittest.TestCase):
     def test_title_date_formats(self) -> None:
         self.assertEqual(event("QOD-October-2026").date, date(2026, 10, 30))

@@ -9,6 +9,23 @@ time_url: "https://www.timeanddate.com/worldclock/fixedtime.html?year=2021&month
 duration: "~1 hr"
 presenters:
   - "Tim Sutton and You!"
+organizers:
+  - name: "Amy"
+    role: "Session planning and speaker coordination"
+    contact: "@Amz"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
+  - name: "Zinzi"
+    role: "Publishing platform and workflows"
+    contact: "@zinzixakayi"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
+  - name: "Seabilwe"
+    role: "Social Media"
+    contact: "@Seabilwe"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
+  - name: "Victoria"
+    role: "Support"
+    contact: "@Victoria Neema"
+    contact_url: "https://t.me/joinchat/Aq2V5RPoxYYhXqUPoxRWPQ"
 youtube_id: "ZLmdft26seE"
 youtube_url: "https://youtu.be/ZLmdft26seE"
 ---

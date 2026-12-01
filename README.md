@@ -96,6 +96,7 @@ Each topic file carries these fields in its front matter:
 | `duration` | `+/- 60 min` | The duration as written on the wiki |
 | `presenters` | `["Matthew Beamish"]` | The presenters |
 | `hosts` | `["Open Day team"]` | The hosts, on older pages |
+| `organizers` | `[{name: "Selma", role: "Support", contact: "@selmavh", contact_url: "..."}]` | The open day team, from the table with Name and Role columns |
 | `country` | `UK` | From the programme table |
 | `language` | `EN` | From the programme table |
 | `youtube_id` | `iT-YpPOf028` | The recording, embedded on the topic page |
@@ -104,6 +105,8 @@ Each topic file carries these fields in its front matter:
 | `links` | `[{label: "Slides", url: "..."}]` | Any other links from the venue line |
 
 Fields the wiki leaves empty are left out. The session description becomes the body of the file. A session slot with no title, or with the template title "Title", is left out until someone fills it in on the wiki.
+
+The wiki does not give GitHub accounts, so `data/organizers.json` maps each organizer name, as written on the wiki, to a GitHub login. The card then shows the GitHub picture and links the name to the profile. Without a login the card shows initials. Set `"telegram": false` when a handle on the wiki does not open the right Telegram profile. The card then links to the Telegram channel instead.
 
 To run the scraper and its tests yourself:
 

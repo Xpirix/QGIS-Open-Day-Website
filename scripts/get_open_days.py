@@ -21,10 +21,10 @@ import shutil
 import sys
 import tempfile
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 import requests
 
@@ -57,6 +57,7 @@ EMAIL_RE = re.compile(
     r"(?:mailto:)?[\w.+-]+(?:@|\s*\(at\)\s*|\s*\[at\]\s*)[\w-]+(?:\.[\w-]+)+"
 )
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+HANDLE_RE = re.compile(r"(?<!\w)@\w[\w. -]*$")
 
 # Titles of blank session slots copied from the agenda template.
 PLACEHOLDER_TITLES = frozenset({"", "title"})
@@ -130,6 +131,16 @@ class Link:
 
 
 @dataclass
+class Organizer:
+    """One row of the organisers table, with the contact split into handle and link."""
+
+    name: str
+    role: str = ""
+    contact: str = ""
+    contact_url: str = ""
+
+
+@dataclass
 class Session:
     """One talk or meeting on an agenda page."""
 
@@ -158,6 +169,7 @@ class Event:
     ref: EventRef
     date: date
     sessions: list[Session]
+    organizers: list[Organizer] = field(default_factory=list)
 
 
 def make_session() -> requests.Session:
@@ -297,24 +309,53 @@ def split_cells(line: str) -> list[str]:
     return cells
 
 
-def programme_rows(lines: list[str]) -> list[dict[str, str]]:
-    """Read the programme overview table, the one with a Country or Language column."""
+def tables_of(lines: list[str]) -> Iterator[tuple[list[str], list[dict[str, str]]]]:
+    """Yield (lower case column names, rows of raw cells) for every table."""
     for index in range(len(lines) - 1):
-        header = split_cells(lines[index])
-        lowered = [cell.lower() for cell in header]
+        columns = [cell.lower() for cell in split_cells(lines[index])]
         separator = lines[index + 1].replace(" ", "")
         if not re.fullmatch(r"\|?-{2,}(\|-{2,})+\|?", separator):
-            continue
-        if "country" not in lowered and "language" not in lowered:
             continue
         rows: list[dict[str, str]] = []
         for line in lines[index + 2 :]:
             if "|" not in line or not line.strip():
                 break
-            cells = split_cells(line)
-            rows.append({lowered[i]: strip_markdown(cells[i]) for i in range(min(len(cells), len(lowered)))})
-        return rows
+            rows.append(dict(zip(columns, split_cells(line))))
+        yield columns, rows
+
+
+def programme_rows(lines: list[str]) -> list[dict[str, str]]:
+    """Read the programme overview table, the one with a Country or Language column."""
+    for columns, rows in tables_of(lines):
+        if "country" in columns or "language" in columns:
+            return [{column: strip_markdown(cell) for column, cell in row.items()} for row in rows]
     return []
+
+
+def plain_cell(text: str) -> str:
+    return EMAIL_RE.sub("", strip_markdown(text)).strip()
+
+
+def organizers_of(lines: list[str]) -> list[Organizer]:
+    """Read every table with Name and Role columns. Most pages give it no heading."""
+    found: dict[tuple[str, str], Organizer] = {}
+    for columns, rows in tables_of(lines):
+        if "name" not in columns or "role" not in columns:
+            continue
+        for row in rows:
+            name, role = plain_cell(row.get("name", "")), plain_cell(row.get("role", ""))
+            if not name or (name, role) in found:
+                continue
+            contact = plain_cell(row.get("contact", ""))
+            handle = HANDLE_RE.search(contact)
+            links = extract_links(row.get("contact", ""))
+            found[name, role] = Organizer(
+                name=name,
+                role=role,
+                contact=handle.group(0) if handle else contact,
+                contact_url=links[0].url if links else "",
+            )
+    return list(found.values())
 
 
 def session_blocks(lines: list[str]) -> list[tuple[str, int, list[str]]]:
@@ -504,7 +545,7 @@ def parse_event(markdown: str, ref: EventRef) -> Event:
     match_programme(sessions, programme_rows(lines))
     # Filter after the match, which can pair sessions and table rows by position.
     sessions = [session for session in sessions if not is_placeholder(session.title)]
-    return Event(ref=ref, date=event_date(lines, ref), sessions=sessions)
+    return Event(ref=ref, date=event_date(lines, ref), sessions=sessions, organizers=organizers_of(lines))
 
 
 def slugify(title: str) -> str:
@@ -541,9 +582,10 @@ def front_matter(items: list[tuple[str, object]]) -> str:
         if isinstance(value, list):
             out.append(f"{key}:")
             for entry in value:
-                if isinstance(entry, Link):
-                    out.append(f"  - label: {yaml_value(entry.label)}")
-                    out.append(f"    url: {yaml_value(entry.url)}")
+                if isinstance(entry, (Link, Organizer)):
+                    filled = [(name, text) for name, text in asdict(entry).items() if text]
+                    for position, (name, text) in enumerate(filled):
+                        out.append(f"{'    ' if position else '  - '}{name}: {yaml_value(text)}")
                 else:
                     out.append(f"  - {yaml_value(entry)}")
         else:
@@ -572,6 +614,7 @@ def render_topic(event: Event, session: Session) -> str:
             ("duration", session.duration),
             ("presenters", session.presenters),
             ("hosts", session.hosts),
+            ("organizers", event.organizers),
             ("country", session.country),
             ("language", session.language),
             ("youtube_id", session.youtube_id),
