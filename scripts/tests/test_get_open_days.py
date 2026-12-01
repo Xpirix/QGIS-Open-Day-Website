@@ -110,6 +110,43 @@ class SessionSplittingTest(unittest.TestCase):
     def test_boilerplate_headings_are_not_sessions(self) -> None:
         self.assertEqual(event("QHF-September-2020").sessions[0].title, "QGIS AMA (Ask Me Anything)!!!")
 
+    def test_unfilled_template_slots_are_left_out(self) -> None:
+        markdown = "\n".join(
+            [
+                "# Programme overview",
+                "",
+                "|No.|Country|Language|Title|",
+                "|---|---|---|---|",
+                "|1|||TBD|",
+                "|2|||TBD|",
+                "|3|PT|EN|Closing remarks|",
+                "|4|||TBD|",
+                "",
+                "# Presentations",
+                "",
+                "## Topic: ",
+                "",
+                "**Duration:** +/- 60 min",
+                "",
+                "## Topic: Title",
+                "",
+                "**Presenters:** Name",
+                "",
+                "## Topic: Title search in QGIS",
+                "",
+                "**Presenters:** Ana",
+                "",
+                "## ",
+                "",
+                "**Duration:** +/- 60 min",
+            ]
+        )
+        ref = qod.EventRef(page="QOD-May-2026", year=2026, month=5, index_date=date(2026, 5, 29))
+        sessions = qod.parse_event(markdown, ref).sessions
+        self.assertEqual([s.title for s in sessions], ["Title search in QGIS"])
+        self.assertEqual(sessions[0].number, 3)
+        self.assertEqual((sessions[0].country, sessions[0].language), ("PT", "EN"))
+
     def test_sessions_are_numbered_in_page_order(self) -> None:
         self.assertEqual([s.number for s in event("QOD-July-2021").sessions], [1, 2, 3])
 

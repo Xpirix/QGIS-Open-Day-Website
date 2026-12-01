@@ -103,7 +103,7 @@ Each topic file carries these fields in its front matter:
 | `jitsi_url` | `https://meet.jit.si/...` | The Jitsi room |
 | `links` | `[{label: "Slides", url: "..."}]` | Any other links from the venue line |
 
-Fields the wiki leaves empty are left out. The session description becomes the body of the file.
+Fields the wiki leaves empty are left out. The session description becomes the body of the file. A session slot with no title, or with the template title "Title", is left out until someone fills it in on the wiki.
 
 To run the scraper and its tests yourself:
 

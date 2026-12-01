@@ -1,0 +1,74 @@
+
+<section class="section">
+    <div class="container content">
+        <div class="columns is-multiline is-centered">
+            {{ partial "sidebar.html" . }}
+            <div class="content column is-9">
+                <div class="column is-12">
+                    <div class="container rich">
+                        <div class="cont coloring-1">
+                                <h2 class="title is-4">
+                                    {{ .Title }}
+                                </h2>
+                                <article class="subtitle mt-1">
+                                    <p class="is-size-6 has-text-weight-medium">
+                                        <span class="icon"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                                        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+                                        {{- with .Params.time }} at {{ . }}{{ end }}
+                                        {{- with .Params.duration }} (<span class="icon"><i class="fas fa-clock" aria-hidden="true"></i></span>{{ . }}){{ end }}
+
+                                    </p>
+
+                                    <p class="is-size-6">
+                                        <span class="icon"><i class="fas fa-user" aria-hidden="true"></i></span>
+                                        {{- with .Params.presenters }}{{ delimit . ", " }}{{ else }}Unknown presenter{{ end }}
+                                    </p>
+                                </article>
+
+                            {{ with .Params.youtube_id }}
+                            <div class="tile video mb-3" style="width: 100%;">
+                                <div class="youtube" data-video-id="{{ . }}" style="background-image: url('https://img.youtube.com/vi/{{ . }}/maxresdefault.jpg');">
+                                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/{{ . }}?autoplay=1" title="Recording of {{ $.Title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                                </div>
+                            </div>
+                            {{ end }}
+
+                            <div class="content">{{ .Content }}</div>
+
+                            <div class="buttons mt-5">
+                                {{ with .Params.youtube_url }}
+                                <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">
+                                    <span>
+                                        <i class="fab fa-youtube" aria-hidden="true"></i>
+                                        YouTube
+                                    </span>
+                                </a>
+                                {{ end }}
+                                {{ with .Params.jitsi_url }}
+                                <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">
+                                    <span>
+                                        <i class="fas fa-video" aria-hidden="true"></i>
+                                        Jitsi room
+                                    </span>
+                                </a>
+                                {{ end }}
+                                {{ range .Params.links }}
+                                <a class="button is-success is-outlined" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>
+                                {{ end }}
+                                {{ with .Params.wiki_url }}
+                                <a class="button is-success is-outlined" href="{{ . }}" target="_blank" rel="noopener">
+                                    <span>
+                                        <i class="fas fa-book" aria-hidden="true"></i>
+                                        QOD wiki
+                                    </span>
+                                </a>
+                                {{ end }}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

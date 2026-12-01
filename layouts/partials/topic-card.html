@@ -1,17 +1,23 @@
 {{ $video := .Params.youtube_id }}
-<article class="container rich has-right topic-card">
+<article class="container rich has-right topic-card mb-4">
     <div class="cont coloring-1">
         <h2 class="title is-4"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-        <p class="subtitle is-7 topic-meta">
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
-            {{- with .Params.time }} · {{ . }}{{ end }}
-            {{- with .Params.presenters }} · {{ delimit . ", " }}{{ end }}
-            {{- with .Params.language }} · {{ . }}{{ end }}
-        </p>
+        <div class="subtitle is-7 topic-meta">
+            <p class="is-size-6 is-italic has-text-weight-medium">
+                <span class="icon"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+                {{- with .Params.time }} · {{ . }}{{ end }}
+            </p>
+
+            <p class="is-size-6">
+                <span class="icon"><i class="fas fa-user" aria-hidden="true"></i></span>
+                {{- with .Params.presenters }}{{ delimit . ", " }}{{ else }}Unknown presenter{{ end }}
+            </p>
+        </div>
         {{ with .Plain }}
         <p>{{ . | truncate 240 "…" }}</p>
         {{ end }}
-        <a class="button is-success is-outlined" href="{{ .RelPermalink }}">
+        <a class="button is-success" href="{{ .RelPermalink }}">
             {{ if $video }}Watch the session{{ else }}Read about the session{{ end }}<span class="is-sr-only">: {{ .Title }}</span>
         </a>
     </div>

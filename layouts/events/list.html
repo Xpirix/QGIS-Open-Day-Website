@@ -18,15 +18,18 @@
             {{ partial "sidebar.html" . }}
             <div class="content column is-9">
                 <h1 class="title">
-                    {{ if or $isRoot $isMonth }}{{ .Title }}{{ else }}Open days in {{ .Title }}{{ end }}
+                    {{ if $isRoot }}
+                        {{ .Title }}
+                    {{ else if $isMonth }}
+                        QOD on <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday 2 January 2006" }}</time>
+                    {{ else }}
+                        QOD in {{ .Title }}
+                    {{ end }}
                 </h1>
                 {{ if $isMonth }}
-                <p class="is-size-5">
-                    The QGIS Open Day {{ if lt (.Date.Format "2006-01-02") (now.Format "2006-01-02") }}took place{{ else }}takes place{{ end }} on <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday 2 January 2006" }}</time>.
-                </p>
-                {{ with .Params.wiki_url }}
-                <p><a href="{{ . }}" class="external-link" target="_blank" rel="noopener">Read the full agenda on the QGIS wiki</a></p>
-                {{ end }}
+                    {{ with .Params.wiki_url }}
+                    <p><a href="{{ . }}" class="external-link" target="_blank" rel="noopener">Read the full agenda on the QGIS wiki</a></p>
+                    {{ end }}
                 {{ end }}
 
                 {{ range $paginator.Pages }}

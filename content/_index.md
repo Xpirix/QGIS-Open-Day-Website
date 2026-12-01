@@ -1,7 +1,7 @@
 ---
 type: "page"
 title: "QGIS Open Day"
-subtitle: "On the last Friday of every month, the QGIS community meets online to share what they are working on. Every session is streamed live, and you can watch the recordings here."
+subtitle: "On the last Friday of every month, the QGIS community meets online to share what they are working on."
 
 draft: false
 heroSize: "is-medium"

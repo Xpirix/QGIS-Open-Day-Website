@@ -58,6 +58,9 @@ EMAIL_RE = re.compile(
 )
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 
+# Titles of blank session slots copied from the agenda template.
+PLACEHOLDER_TITLES = frozenset({"", "title"})
+
 # Headings on an agenda page that are never a session.
 BOILERPLATE_HEADINGS = (
     "programme overview",
@@ -232,6 +235,11 @@ def clean_title(text: str) -> str:
 def is_boilerplate(title: str) -> bool:
     lowered = strip_markdown(title).lower()
     return any(lowered.startswith(prefix) for prefix in BOILERPLATE_HEADINGS)
+
+
+def is_placeholder(title: str) -> bool:
+    """Return whether a session title was never filled in on the wiki."""
+    return title.strip().lower() in PLACEHOLDER_TITLES
 
 
 def headings_of(lines: list[str]) -> list[tuple[int, int, str]]:
@@ -494,6 +502,8 @@ def parse_event(markdown: str, ref: EventRef) -> Event:
         for number, (heading, level, block) in enumerate(session_blocks(lines), start=1)
     ]
     match_programme(sessions, programme_rows(lines))
+    # Filter after the match, which can pair sessions and table rows by position.
+    sessions = [session for session in sessions if not is_placeholder(session.title)]
     return Event(ref=ref, date=event_date(lines, ref), sessions=sessions)
 
 
