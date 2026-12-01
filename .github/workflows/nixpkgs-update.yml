@@ -20,7 +20,7 @@ jobs:
           token: ${{ secrets.PAT }}
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
 
       - name: Run flake update
         run: >
